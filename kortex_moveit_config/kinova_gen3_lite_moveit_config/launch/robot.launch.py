@@ -21,11 +21,13 @@ from launch.actions import (
     OpaqueFunction,
     RegisterEventHandler,
 )
+import launch_ros
 from launch.event_handlers import OnProcessExit
 from launch.conditions import IfCondition, UnlessCondition
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
 from moveit_configs_utils import MoveItConfigsBuilder
+from launch_param_builder import ParameterBuilder
 
 
 def launch_setup(context, *args, **kwargs):
@@ -68,6 +70,7 @@ def launch_setup(context, *args, **kwargs):
         output="screen",
         parameters=[
             moveit_config.to_dict(),
+            {"use_sim_time": use_sim_time.perform(context) == "true"},
         ],
     )
 
@@ -169,18 +172,82 @@ def launch_setup(context, *args, **kwargs):
         ),
         condition=IfCondition(launch_rviz),
     )
+    servo_params = {
+        "moveit_servo": ParameterBuilder("kortex_bringup")
+        .yaml("config/pose.yaml")
+        .to_dict()
+    }
+    acceleration_filter_update_period = {"update_period": 0.01}
+    planning_group_name = {"planning_group_name": "arm"}
 
+    servo_node = Node(
+        package="moveit_servo",
+        executable="servo_node",
+        name="servo_node",
+        parameters=[
+            servo_params,
+            acceleration_filter_update_period,
+            planning_group_name,
+            moveit_config.robot_description,
+            moveit_config.robot_description_semantic,
+            moveit_config.robot_description_kinematics,
+            moveit_config.joint_limits,
+        ],
+        output="screen",
+    )
+    container = launch_ros.actions.ComposableNodeContainer(
+        name="moveit_servo_demo_container",
+        namespace="/",
+        package="rclcpp_components",
+        executable="component_container_mt",
+        composable_node_descriptions=[
+            # Example of launching Servo as a node component
+            # Launching as a node component makes ROS 2 intraprocess communication more efficient.
+            launch_ros.descriptions.ComposableNode(
+                package="moveit_servo",
+                plugin="moveit_servo::ServoNode",
+                name="servo_node",
+                parameters=[
+                    servo_params,
+                    acceleration_filter_update_period,
+                    planning_group_name,
+                    moveit_config.robot_description,
+                    moveit_config.robot_description_semantic,
+                    moveit_config.robot_description_kinematics,
+                    moveit_config.joint_limits,
+                ],
+
+            ),
+         #  launch_ros.descriptions.ComposableNode(
+         #      package="robot_state_publisher",
+         #      plugin="robot_state_publisher::RobotStatePublisher",
+         #      name="robot_state_publisher",
+         #      parameters=[moveit_config.robot_description],
+         #  ),
+            launch_ros.descriptions.ComposableNode(
+                package="tf2_ros",
+                plugin="tf2_ros::StaticTransformBroadcasterNode",
+                name="static_tf2_broadcaster",
+                parameters=[{"child_frame_id": "/base_link", "frame_id": "/world"}],
+            ),
+        ],
+        output="screen",
+    )
     nodes_to_start = [
         ros2_control_node,
-        robot_state_publisher,
-        joint_state_broadcaster_spawner,
-        delay_rviz_after_joint_state_broadcaster_spawner,
+       # robot_state_publisher,
+        #joint_state_broadcaster_spawner,
+        #delay_rviz_after_joint_state_broadcaster_spawner,
         robot_traj_controller_spawner,
         robot_pos_controller_spawner,
         robot_hand_controller_spawner,
-        fault_controller_spawner,
+         #robot_hand_lite_controller_spawner,
+       # fault_controller_spawner,
         move_group_node,
-        static_tf,
+       # static_tf,
+        rviz_node,
+       #servo_node,
+        #container,
     ]
 
     return nodes_to_start
@@ -207,7 +274,7 @@ def generate_launch_description():
             "gripper_max_velocity",
             default_value="100.0",
             description="Max velocity for gripper commands",
-        )
+        ) 
     )
     declared_arguments.append(
         DeclareLaunchArgument(
@@ -233,7 +300,7 @@ def generate_launch_description():
     declared_arguments.append(
         DeclareLaunchArgument(
             "use_sim_time",
-            default_value="false",
+            default_value="true",
             description="Use simulated clock",
         )
     )

@@ -67,3 +67,10 @@ scene_collision_proximity_threshold: 0.02 # Start decelerating when a scene coll
 # Parameters for "stop_distance"-type collision checking
 collision_distance_safety_factor: 1000.0 # Must be >= 1. A large safety factor is recommended to account for latency
 min_allowable_collision_distance: 0.01 # Stop if a collision is closer than this [m]
+ee_frame_name: gripper_base_link  # The name of the end effector link, used to return the EE pose
+robot_link_command_frame: world  # commands must be given in the frame of a robot link. Usually either the base or end effector
+move_group_name: arm # Often 'manipulator' or 'arm'
+planning_frame: base_link  # The MoveIt planning frame. Often 'base_link' or 'world'
+apply_twist_commands_about_ee_frame: true
+## Stopping behaviour
+incoming_command_timeout: 0.1  # Stop servoing if X seconds elapse without a new command

@@ -303,7 +303,7 @@
   <!-- Tool frame used by the arm -->
   <link name="tool_frame"/>
   <joint name="tool_frame_joint" type="fixed">
-    <origin rpy="0 0 1.57079632679" xyz="0 0 0.130"/>
+    <origin rpy="0 0 1.57079632679" xyz="0.14 0.0 0.130"/>
     <parent link="dummy_link"/>
     <child link="tool_frame"/>
     <axis xyz="0 0 0"/>

@@ -216,7 +216,21 @@ private:
   void prepareCommands();
   void sendGripperCommand(
     k_api::Base::ServoingMode arm_mode, double position, double velocity, double force);
+struct CyclicState {
+    AngularPosition position;
+    rclcpp::Time stamp;
+};
+struct CyclicCommand {
+    AngularInfo velocity;
+    bool dirty{false};
+};
 
+CyclicState cached_state_;
+CyclicCommand pending_cmd_;
+std::mutex state_mutex_;
+std::mutex cmd_mutex_;
+std::atomic<bool> cyclic_running_{false};
+std::thread cyclic_thread_;
   void readGripperPosition();
 };
 

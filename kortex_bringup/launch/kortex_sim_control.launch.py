@@ -126,7 +126,7 @@ def launch_setup(context, *args, **kwargs):
         arguments=["-d", rviz_config_file],
         condition=IfCondition(launch_rviz),
     )
-
+    
     joint_state_broadcaster_spawner = Node(
         package="controller_manager",
         executable="spawner",
@@ -244,15 +244,15 @@ def launch_setup(context, *args, **kwargs):
         bridge,
         robot_state_publisher_node,
         joint_state_broadcaster_spawner,
-        delay_rviz_after_joint_state_broadcaster_spawner,
-        robot_traj_controller_spawner,
-        robot_pos_controller_spawner,
-        robot_hand_controller_spawner,
-        robot_hand_lite_controller_spawner,
+        #delay_rviz_after_joint_state_broadcaster_spawner,
+        #robot_traj_controller_spawner,
+        #robot_pos_controller_spawner,
+        #robot_hand_controller_spawner,
+        #robot_hand_lite_controller_spawner,
         gz_robotiq_env_var_resource_path,
         gz_launch_description,
         gz_spawn_entity,
-        gazebo_bridge,
+    #    gazebo_bridge,
     ]
 
     return nodes_to_start

@@ -1,6 +1,6 @@
 controller_manager:
   ros__parameters:
-    update_rate: 1000  # Hz
+    update_rate: 100  # Hz
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
@@ -31,12 +31,16 @@ joint_trajectory_controller:
     state_interfaces:
       - position
       - velocity
+
     state_publish_rate: 100.0
     action_monitor_rate: 20.0
-    allow_partial_joints_goal: false
+    allow_partial_joints_goal: true
+    allow_integration_in_goal_trajectories: true
+    allow_nonzero_velocity_at_trajectory_end: true
+    interpolate_from_desired_state: true
     constraints:
-      stopped_velocity_tolerance: 0.0
-      goal_time: 0.0
+      stopped_velocity_tolerance: 0.1
+      goal_time: 0.1
 
 twist_controller:
   ros__parameters:
